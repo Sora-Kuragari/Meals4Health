@@ -1,36 +1,98 @@
 /*
+This function reads input from scanf and put it in an array of characters.
+@param string[] An array for the inputs
+@param limit The limit of the array of characters
+*/
+void getStrInput(char string[], int limit)
+{
+    char ch;
+    int i = 0;
+
+    do {
+        scanf("%c", &ch);
+        string[i] = ch;
+        i++;
+    } while (ch != '\n' && i < limit);
+    string[i-1] = '\0';
+
+}
+
+/*
 This function reads the accounts.txt and places the usernames and passwords accordingly.
-@Precondition: accounts.txt is already created
+@param username[] Array of usernames
+@param password[] Array of passwords
+
+Precondition: accounts.txt is already created
 */
 int getAccounts(string50 username[], string50 password[])
 {
-    int i;
-    int numberOfAccount;
-    string50 input;
+    int i = 0;
+    int j = 0;
+    int end = 0;
+    int numberOfAccount = 0;
+    char ch;
 
     FILE *fileptr;
     fileptr = fopen("accounts.txt", "r");
 
-    fscanf(fileptr, "%d", &numberOfAccount);
-
     // Getting the usernames and passwords
-    i = 0;
-    do
-    {
-        fscanf(fileptr, "%s", input);
+    do {
 
-        if (i % 2 == 0)
+        if (fscanf(fileptr, "%c", &ch) != -1)
         {
-            strcpy(username[i/2], input);
+            if (i % 2 == 0)
+            {
+                // USERNAME
+                if (ch == '\n')
+                {
+                    username[numberOfAccount][j] = '\0';
+                    i++;
+                    j=0;
+                } else
+                {
+                    username[numberOfAccount][j] = ch;
+                    j++;
+                }
+            } else
+            {
+                // PASSWORD
+                if (ch == '\n')
+                {
+                    password[numberOfAccount][j] = '\0';
+                    i++;
+                    j=0;
+                    numberOfAccount++;
+                } else
+                {
+                    password[numberOfAccount][j] = ch;
+                    j++;
+                }
+            }
         } else
         {
-            strcpy(password[i/2], input);
+            end = 1;
         }
+    } while (end != 1 && numberOfAccount < 20);
 
-        i++;
-
-    } while (i < (numberOfAccount*2));
-    
+    fclose(fileptr);
     
     return numberOfAccount;
+}
+
+void updateAccounts(string50 username[], string50 password[], int numOfAcc)
+{
+    int i;
+
+    FILE *fileptr;
+    fileptr = fopen("accounts.txt", "w");
+    
+    for (i = 0; i < numOfAcc; i++)
+    {
+        fprintf(fileptr, "%s", username[i]);
+        fprintf(fileptr, "\n");
+        fprintf(fileptr, "%s", password[i]);
+        fprintf(fileptr, "\n");
+    }
+
+    fclose(fileptr);
 }

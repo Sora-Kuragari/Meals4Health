@@ -7,6 +7,7 @@ typedef char string50[51];  // For Username and Password
 struct ingredientsTag
 {
     itemName Name;
+    float Quantity;
     unitName Units;
 };
 

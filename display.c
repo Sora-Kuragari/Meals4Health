@@ -1,11 +1,25 @@
-void displayError(char string[])
+void displayBreaker()
 {
-    printf("\n|==================================================================================================|\n");
-    printf("Error: %s", string);
-    printf("\n|==================================================================================================|\n");
+    printf("|==================================================================================================|\n");
 }
 
-void display(char string[])
+void displayError(char string[])
 {
-    
+    printf("\nError: %s\n", string);
+}
+
+int displayConfirmation()
+{
+    int confirm = 0;
+    string15 string;
+
+    printf("Are you sure? Type \"YES\" to confirm.\n");
+    getStrInput(string, 15);
+
+    if (strcmp(string, "YES") == 0)
+    {
+        confirm = 1;
+    }
+
+    return confirm;
 }

@@ -10,10 +10,13 @@ void getStrInput(char string[], int limit)
 
     do {
         scanf("%c", &ch);
-        string[i] = ch;
-        i++;
+        if (ch != '\n' && i < limit)
+        {
+            string[i] = ch;
+            i++;
+        }
     } while (ch != '\n' && i < limit);
-    string[i-1] = '\0';
+    string[i] = '\0';
 
 }
 

@@ -12,6 +12,7 @@ John Hayden R. Acosta, DLSU ID# 12504971
 #include "variables.h"
 
 #include "file.c"
+#include "functions.c"
 #include "display.c"
 
 /*
@@ -29,7 +30,9 @@ int login(string50 username[], string50 password[], int numOfAcc)
     scanf("%c", &ch);
     
     // Username and Password Input
+    printf("Username: ");
     getStrInput(userInput, 50);
+    printf("Password: ");
     getStrInput(passInput, 50);
 
     // Check whether the input is valid
@@ -102,32 +105,38 @@ void signup(string50 username[], string50 password[], int *numOfAcc)
 
 }
 
-void updateRecipeBox()
+void updateRecipeBox(recipesType recipesList)
 {
     int choice;
+    char buffer;
     do {
+        displayBreaker();
+        printf("[ Update Recipe Box ]");
         // Choices
-        printf("[1] - Add Food-Calorie Info");
-        printf("[2] - View Food-Calorie Chart");
-        printf("[3] - Save Calorie Info");
-        printf("[4] - Load Calorie Info");
-        printf("[5] - Add Recipe");
-        printf("[6] - Modify Recipe");
-        printf("[7] - Delete Recipe");
-        printf("[8] - List Recipe Titles");
-        printf("[9] - Scan Recipes");
-        printf("[10] - Search Recipe by Title");
-        printf("[11] - Export Recipes");
-        printf("[12] - Import Recipes");
-        printf("[13] - Return to Main Menu"); 
+        printf("[1] - Add Food-Calorie Info\n");
+        printf("[2] - View Food-Calorie Chart\n");
+        printf("[3] - Save Calorie Info\n");
+        printf("[4] - Load Calorie Info\n");
+        printf("[5] - Add Recipe\n");
+        printf("[6] - Modify Recipe\n");
+        printf("[7] - Delete Recipe\n");
+        printf("[8] - List Recipe Titles\n");
+        printf("[9] - Scan Recipes\n");
+        printf("[10] - Search Recipe by Title\n");
+        printf("[11] - Export Recipes\n");
+        printf("[12] - Import Recipes\n");
+        printf("[13] - Return to Main Menu\n"); 
 
         printf("\n> ");
         scanf("%d", &choice);
+
+        scanf("%c", &buffer);
 
         switch (choice)
         {
         // Add Food-Calorie Info
         case 1:
+            AddFoodCalorieInfo();
             break;
 
         // View Food-Calorie Chart
@@ -163,25 +172,86 @@ void updateRecipeBox()
     } while (choice != 13);
 }
 
-void accessRecipeBox()
+void accessRecipeBox(recipesType recipesList)
 {
-    
+    int choice;
+    do {
+        displayBreaker();
+        printf("[ Access Recipe Box ]");
+
+        // Choices
+        printf("[1] - Import Recipes\n");
+        printf("[2] - List Recipe Titles\n");
+        printf("[3] - Scan Recipes\n");
+        printf("[4] - Search Recipe by Title\n");
+        printf("[5] - Generate Shopping List\n");
+        printf("[6] - Scan Recipes by Ingredient\n");
+        printf("[7] - Recommend Menu\n");
+        printf("[8] - Return to Main Menu\n"); 
+
+        printf("\n> ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+        // Import Recipes
+        case 1:
+            break;
+
+        // List Recipe Titles
+        case 2:
+            break;
+
+        // Scan Recipes
+        case 3:
+            break;
+
+        // Search Recipe by Titles
+        case 4:
+            break;
+        
+        // Generate Shopping List
+        case 5:
+            break;
+
+        // Scan Recipes by Ingredient
+        case 6:
+            break;
+
+        // Recommend Menu
+        case 7:
+            break;
+
+        // Back to Main Menu
+        case 8:
+            break;
+        
+        default:
+            displayError("Invalid Input");
+            break;
+        }
+    } while (choice != 8);
 }
 
 int main()
 {
+    // Variables
     int choice;
-
     int numOfAcc;
     string50 username[20];
     string50 password[20];
 
+    recipesType recipesList;
+
     numOfAcc = getAccounts(username, password);
 
     do {
+        displayBreaker();
+        printf("[ MAIN MENU ]\n\n");
+
         printf("[1] - Update Recipe Box\n");
         printf("[2] - Access Recipe Box\n");
-        printf("[3] - Accounts Setting\n");
+        printf("[3] - Account Settings\n");
         printf("[4] - Exit\n");
 
         printf("\n> ");
@@ -193,7 +263,8 @@ int main()
             // Requires the user to login
             if (login(username, password, numOfAcc))
             {
-                updateRecipeBox();
+                displayBreaker();
+                updateRecipeBox(recipesList);
             }   else
             {
                 displayError("Invalid username or password");
@@ -202,12 +273,15 @@ int main()
 
         // Access Recipe Box
         case 2:
-            accessRecipeBox();
+            accessRecipeBox(recipesList);
             break;
 
         // Accounts
         case 3:
             do {
+                numOfAcc = getAccounts(username, password);
+
+                displayBreaker();                
                 printf("[1] - Add Account\n");
                 printf("[2] - Remove Account\n");
                 printf("[3] - Back\n");

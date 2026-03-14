@@ -3,9 +3,9 @@ void displayBreaker()
     printf("|==================================================================================================|\n");
 }
 
-void displayError(char string[])
+void displayInfo(char string[])
 {
-    printf("\nError: %s\n", string);
+    printf("\n%s\n", string);
 }
 
 int displayConfirmation()
@@ -22,4 +22,10 @@ int displayConfirmation()
     }
 
     return confirm;
+}
+
+void displayInfoVar(char variable[], char string[])
+{
+    printf("\"%s\"", variable);
+    printf(" %s\n", string);
 }

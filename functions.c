@@ -1,33 +1,148 @@
-#include <stdio.h>
-#include "variables.h"
+// #include <stdio.h>
+// #include <string.h>
+// #include "variables.h"
+// #include "display.c"
+// #include "file.c"
+
 
 /*
 This function will make the user input the name, unit, quantity and calorie count.
+@param foodList A pointer to a struct that contains the array and count of food items
 */
-void AddFoodCalorieInfo(foodItemsType foodList)
+void AddFoodCalorieInfo(foodItemsType *foodList)
 {
-    string20 strName;
-    string15 strUnit;
-    float quantity;
-    float calorie;
+    int i;
+    int unique;
+    char string[21];
+    float number;
 
-    printf("Item Name: ");
-    getStrInput(strName, 21);
-    printf("Item Unit: ");
-    getStrInput(strUnit, 21);
+    // Gets the Name
+    do {
+        i = 0;
+        unique = 1;
+
+        printf("Item Name: ");
+        getStrInput(string, 20);
+        
+        // Checks if its empty
+        if (strcmp(string, "") == 0) 
+        {
+            displayInfo("Please input a Name.");
+            unique = 0;
+        }
+
+        // Loops through all the existing food items
+        while (i < foodList->Count && unique == 1)
+        {
+            // Checks if its a duplicate
+            if (strcmp(foodList->ingredient[i].Name, string) == 0)
+            {
+                displayInfoVar(string, "already exist.");
+                unique = 0;
+            }
+            i++;
+        } 
+        
+    } while (unique != 1);
+
+    // Puts the string into the respective parent struct
+    strcpy(foodList->ingredient[foodList->Count].Name, string);
     
+    // Gets the quantity
+    printf("Quantity: ");
+    scanf("%f", &number);
+    getchar(); // Gets the '\n'
+    foodList->ingredient[foodList->Count].Quantity = number;
+
+    // Gets the unit
+    printf("Unit: ");
+    getStrInput(string, 15);
+    strcpy(foodList->ingredient[foodList->Count].Units, string);
+
+    // Gets the calorie
+    printf("Calories: ");
+    scanf("%f", &number);
+    getchar(); // Gets the '\n'
+    foodList->ingredient[foodList->Count].Calories = number;
+    
+    // Confirms whether the user inputs the correct information
+    printf("\n");
+    displayBreaker();
+    printf("Food Item: %s", foodList->ingredient[foodList->Count].Name);
+    printf(" - %.2f %s", foodList->ingredient[foodList->Count].Quantity, foodList->ingredient[foodList->Count].Units);
+    printf(" - %.2f Calories\n", foodList->ingredient[foodList->Count].Calories);
+    if (displayConfirmation() == 1)
+    {
+        displayInfo("Food Calorie Info Added");
+        // If YES then increment the foodList.Count by 1
+        foodList->Count += 1;
+    } else
+    {
+        displayInfo("Adding Food Calorie Info Cancelled");
+
+        // If NO then remove all the inputted info
+        strcpy(foodList->ingredient[foodList->Count].Name, "");
+        foodList->ingredient[foodList->Count].Quantity = 0;
+        strcpy(foodList->ingredient[foodList->Count].Units, "");
+        foodList->ingredient[foodList->Count].Calories = 0;
+    }
 }
 
 /*
-This function...
+This function displays the 10 food items info at a time
+@param foodList A struct that contains the array of food items and the count of food items.
 */
-void ViewFoodCalorieChart()
+void ViewFoodCalorieChart(foodItemsType foodList)
 {
-    
+    char ch;
+    int i;
+    int over = 0;
+    int multiplier = 0;
+
+    displayBreaker();
+    if (foodList.Count != 0)
+    {
+        // Display 10 food item at a time
+        do {
+            // Header
+            printf("| N# | %-20s | %-10s | %-15s | %-10s |\n", "Food Item", "Quantity", "Units", "Calories");
+            // Loops 10 at a time or until the last one
+            for (i = 0 + (10 * multiplier); i < 10 + (10 * multiplier) && i < foodList.Count; i++)
+            {
+                printf("| %-2d | %-20s | %-10.2f | %-15s | %-10.2f |\n", i+1, foodList.ingredient[i].Name, foodList.ingredient[i].Quantity, foodList.ingredient[i].Units, foodList.ingredient[i].Calories);
+                if (i+1 >= foodList.Count)
+                {
+                    over = 1;
+                }
+            }
+            
+            // If its not over
+            if (over != 1)
+            {
+                // Request input from the user
+                printf("\nType \'N\' to next or Type \'X\' to exit\n"); 
+                printf(" > "); 
+                scanf("%c", &ch);
+                // If user inputs 'N', show the next 10
+                if (ch == 'N')
+                {
+                    multiplier++;
+                }
+                if (ch != 'N' && ch != 'X')
+                {
+                    displayInfo("Invalid Input");
+                }
+            }
+        } while (ch != 'X' && over != 1); // Only exits when user inputs 'X'
+    } else
+    {
+        displayInfo("No Existing Food Item To Display");
+    }
 }
 
 /*
-This function...
+This function saves food items information to whatever file name that the user inputted.
+@param foodList A struct that contains the array of food items and the count of food items.
 */
 void SaveCalorieInfo(foodItemsType foodList)
 {
@@ -39,7 +154,7 @@ void SaveCalorieInfo(foodItemsType foodList)
     if (foodList.Count != 0)
     {
         /* Gets the filename */
-        printf("File name (at most 15 characters): ");
+        printf("File name (at most 16 characters): ");
         do {
             getStrInput(filename, 16);  // 16 characters + 4 (.txt) + 1 (\0)
         } while (strcmp(filename, "") == 0);
@@ -58,20 +173,97 @@ void SaveCalorieInfo(foodItemsType foodList)
         fclose(fileptr);
     } else
     {
-        displayError("No Existing Food Item");
+        displayInfo("No Existing Food Item");
     }
 }
 
 /*
-This function...
+This function loads the food items information to the program from the file the user specify. 
+Only loads the information that is unique or not yet added to the program.
+@param *foodList A pointer to a struct that contains the array of food items and the count of food items
 */
-void LoadCalorieInfo()
+void LoadCalorieInfo(foodItemsType *foodList)
 {
+    FILE *fileptr;
+    string20 filename;
+    
+    char ch;
+    int i;
+    int found = 0;
 
+    string20 strtemp;
+
+    /* Gets the filename */
+    printf("File name (including \".txt\"): ");
+    do {
+        getStrInput(filename, 20);  // 16 characters + ".txt"
+    } while (strcmp(filename, "") == 0);
+
+    fileptr = fopen(filename, "r");
+
+    if (fileptr != NULL)
+    {
+        // Checks if its EOF and gets the first character, and also checks whether count is less than MAX (50)
+        while (fscanf(fileptr, "%c", &ch) != -1 && foodList->Count < MAX)
+        {
+            // Get 
+            getStrInputFile(fileptr, strtemp+1);
+            strtemp[0] = ch;
+
+            i = 0;
+            found = 0;
+            while (found != 1 && i < foodList->Count)
+            {
+                if (strcmp(foodList->ingredient[i].Name, strtemp) == 0)
+                {
+                    found = 1;
+                }
+                i++;
+            }
+
+            // If its not unique get all other information but dont increment
+            if (found == 1)
+            {
+                fscanf(fileptr, "%f%c%s%c%f%c%c",     
+                    &(foodList->ingredient[foodList->Count].Quantity), &ch,
+                    foodList->ingredient[foodList->Count].Units, &ch,
+                    &(foodList->ingredient[foodList->Count].Calories), &ch, &ch
+                    );
+
+                displayInfoVar(strtemp, "already exist (Skipping)");
+            } else {
+
+                fscanf(fileptr, "%f%c%s%c%f%c%c",
+                    &(foodList->ingredient[foodList->Count].Quantity), &ch,
+                    foodList->ingredient[foodList->Count].Units, &ch,
+                    &(foodList->ingredient[foodList->Count].Calories), &ch, &ch
+                    );
+                
+                // Concatinate the remaining string
+                strcpy(foodList->ingredient[foodList->Count].Name, strtemp);
+                
+                // Increment Count
+                foodList->Count += 1;
+
+                displayInfoVar(strtemp, "has been added");
+            }
+        }
+
+        if (foodList->Count > MAX)
+        {
+            displayInfo("Food Item List is Full");
+        }
+    } else
+    {
+        displayInfoVar(filename, "does not exist.");    
+    }
+
+    fclose(fileptr);
 }
 
 /*
-This function...
+This function creates new recipe based on user's input for name, classification, number of servings, list of ingredients and list
+of instruction.
 */
 void AddRecipe()
 {
@@ -134,7 +326,7 @@ void ExportRecipes(recipesType recipesList)
     if (recipesList.recipeCount != 0)
     {
         /* Gets the filename */
-        printf("File name (at most 15 characters): ");
+        printf("File name (at most 16 characters): ");
         do {
             getStrInput(filename, 16);  // 16 characters + 4 (.txt) + 1 (\0)
         } while (strcmp(filename, "") == 0);
@@ -166,7 +358,7 @@ void ExportRecipes(recipesType recipesList)
         fclose(fileptr);
     } else
     {
-        displayError("No Existing Recipe");
+        displayInfo("No Existing Recipe");
     }
 
 }
@@ -179,114 +371,114 @@ void ImportRecipes()
 
 }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }
 
-/*
-This function...
-*/
-void funcName()
-{
+// /*
+// This function...
+// */
+// void funcName()
+// {
 
-}
+// }

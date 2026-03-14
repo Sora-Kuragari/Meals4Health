@@ -21,6 +21,27 @@ void getStrInput(char string[], int limit)
 }
 
 /*
+This function gets a string input from a file and put it in an array of strings
+@param *fileptr The file pointer where the input is
+@param string[] An array for the inputs
+*/
+void getStrInputFile(FILE *fileptr, char string[])
+{
+    int i = 0;
+    char ch;
+
+    do {
+        fscanf(fileptr, "%c", &ch);
+        if (ch != '\n')
+        {
+            string[i] = ch;
+            i++;
+        }
+    } while (ch != '\n');
+    string[i] = '\0';
+}
+
+/*
 This function reads the accounts.txt and places the usernames and passwords accordingly.
 @param username[] Array of usernames
 @param password[] Array of passwords

@@ -154,11 +154,10 @@ void SaveCalorieInfo(foodItemsType foodList)
     if (foodList.Count != 0)
     {
         /* Gets the filename */
-        printf("File name (at most 16 characters): ");
+        printf("File name: ");
         do {
-            getStrInput(filename, 16);  // 16 characters + 4 (.txt) + 1 (\0)
+            getStrInput(filename, 20);
         } while (strcmp(filename, "") == 0);
-        strcat(filename, ".txt");   // Concatinate ".txt" to the filename
     
         fileptr = fopen(filename, "w");
     
@@ -194,7 +193,7 @@ void LoadCalorieInfo(foodItemsType *foodList)
     string20 strtemp;
 
     /* Gets the filename */
-    printf("File name (including \".txt\"): ");
+    printf("File name: ");
     do {
         getStrInput(filename, 20);  // 16 characters + ".txt"
     } while (strcmp(filename, "") == 0);
@@ -206,42 +205,50 @@ void LoadCalorieInfo(foodItemsType *foodList)
         // Checks if its EOF and gets the first character, and also checks whether count is less than MAX (50)
         while (fscanf(fileptr, "%c", &ch) != -1 && foodList->Count < MAX)
         {
-            // Get 
+            // Get all the information and put them on the last index without changing the count
             getStrInputFile(fileptr, strtemp+1);
-            strtemp[0] = ch;
+            strtemp[0] = ch; // Places the first char that was scanned on the while condition
+
+            fscanf(fileptr, "%f%c%s%c%f%c%c",     
+                &(foodList->ingredient[foodList->Count].Quantity), &ch,
+                foodList->ingredient[foodList->Count].Units, &ch,
+                &(foodList->ingredient[foodList->Count].Calories), &ch, &ch
+                );
+
+            strcpy(foodList->ingredient[foodList->Count].Name, strtemp);
 
             i = 0;
             found = 0;
             while (found != 1 && i < foodList->Count)
             {
+                // Checks whether there is already an entry
                 if (strcmp(foodList->ingredient[i].Name, strtemp) == 0)
                 {
                     found = 1;
+
+                    displaySeparator();
+                    printf("Replace:\n");
+                    printf("%s - %.2f %s - %.2f Calories\n", foodList->ingredient[i].Name, foodList->ingredient[i].Quantity, foodList->ingredient[i].Units, foodList->ingredient[i].Calories);
+                    printf("With:\n");
+                    printf("%s - %.2f %s - %.2f Calories\n", strtemp, foodList->ingredient[foodList->Count].Quantity, foodList->ingredient[foodList->Count].Units, foodList->ingredient[foodList->Count].Calories);
+
+                    if (displayConfirmation() == 1)
+                    {
+                        displaySeparator();
+                        displayInfoVar(strtemp, "has been replaced.");
+                    } else
+                    {
+                        displaySeparator();
+                        displayInfoVar(strtemp, "skipped.");
+                    }
+                    
                 }
                 i++;
             }
 
-            // If its not unique get all other information but dont increment
-            if (found == 1)
+            // If its unique
+            if (found != 1)
             {
-                fscanf(fileptr, "%f%c%s%c%f%c%c",     
-                    &(foodList->ingredient[foodList->Count].Quantity), &ch,
-                    foodList->ingredient[foodList->Count].Units, &ch,
-                    &(foodList->ingredient[foodList->Count].Calories), &ch, &ch
-                    );
-
-                displayInfoVar(strtemp, "already exist (Skipping)");
-            } else {
-
-                fscanf(fileptr, "%f%c%s%c%f%c%c",
-                    &(foodList->ingredient[foodList->Count].Quantity), &ch,
-                    foodList->ingredient[foodList->Count].Units, &ch,
-                    &(foodList->ingredient[foodList->Count].Calories), &ch, &ch
-                    );
-                
-                // Concatinate the remaining string
-                strcpy(foodList->ingredient[foodList->Count].Name, strtemp);
-                
                 // Increment Count
                 foodList->Count += 1;
 
@@ -264,8 +271,88 @@ void LoadCalorieInfo(foodItemsType *foodList)
 /*
 This function creates new recipe based on user's input for name, classification, number of servings, list of ingredients and list
 of instruction.
+@param *recipesList A pointer to a struct that contains the array of recipe and the count of recipes
+@param foodList A struct that contains the array of food items and the count of food items.
 */
-void AddRecipe()
+void AddRecipe(recipesType *recipesList, foodItemsType foodList)
+{
+    string20 string;
+    int i, unique;
+    int num;
+
+    printf("Name of Dish: ");
+    getStrInput(string, 20);
+
+    // Loops until the user inputs the dish name without being empty or duplicated from an existing dish
+    do {
+        i = 0;
+        unique = 1;
+
+        printf("Dish Name: ");
+        getStrInput(string, 20);
+        
+        // Checks if its empty
+        if (strcmp(string, "") == 0) 
+        {
+            displayInfo("Please input a Name.");
+            unique = 0;
+        }
+
+        // Loops through all the existing food items
+        while (i < recipesList->Count && unique == 1)
+        {
+            // Checks if its a duplicate
+            if (strcmp(recipesList->recipes[i].dishName, string) == 0)
+            {
+                displayInfoVar(string, "already exist.");
+                unique = 0;
+            }
+            i++;
+        } 
+        
+    } while (unique != 1);
+    strcpy(recipesList->recipes[recipesList->Count].dishName, string);
+    
+    // Loops until user inputs classification in the correct format
+    do {
+        unique = 1;
+        
+        printf("Classification: ");
+        getStrInput(string, 15);
+        
+        // Checks if its empty
+        if (strcmp(string, "") == 0 || strcmp(string, "starter") == 0 || strcmp(string, "main") == 0 || strcmp(string, "dessert") == 0) 
+        {
+            displayInfo("Input either \"starter\", \"main\", or \"dessert\".");
+            unique = 0;
+        }
+    } while (unique != 1);
+    strcpy(recipesList->recipes[recipesList->Count].classification, string);
+
+    // Request the user to input the number of servings
+    printf("Number of Servings: ");
+    scanf("%d", &num);
+    
+}
+
+/************************************************/
+
+void AddIngredients()
+{
+
+}
+
+void DeleteIngredients()
+{
+
+}
+
+void AddStep()
+{
+
+}
+
+void DeleteStep()
 {
 
 }
@@ -277,8 +364,6 @@ void ModifyRecipe()
 {
 
 }
-
-// MORE SUB-FUNCTION
 
 /*
 This function...
@@ -314,7 +399,7 @@ void SearchRecipeByTitle()
 
 /*
 This function saves all recipe to the file that the user specify.
-@param recipesList A struct that contains an array of recipe and recipeCount.
+@param recipesList A struct that contains the array of food items and the count of food items.
 */
 void ExportRecipes(recipesType recipesList)
 {
@@ -323,19 +408,18 @@ void ExportRecipes(recipesType recipesList)
     FILE *fileptr;
 
     // Checks whether there is a recipe
-    if (recipesList.recipeCount != 0)
+    if (recipesList.Count != 0)
     {
         /* Gets the filename */
-        printf("File name (at most 16 characters): ");
+        printf("File name: ");
         do {
-            getStrInput(filename, 16);  // 16 characters + 4 (.txt) + 1 (\0)
+            getStrInput(filename, 20);
         } while (strcmp(filename, "") == 0);
-        strcat(filename, ".txt");   // Concatinate ".txt" to the filename
     
         fileptr = fopen(filename, "w");
     
         // Loops until all recipe is printed to the file
-        for (i = 0; i < recipesList.recipeCount; i++)
+        for (i = 0; i < recipesList.Count; i++)
         {
             fprintf(fileptr, "%s\n", recipesList.recipes[i].dishName);
             fprintf(fileptr, "%d %s\n", recipesList.recipes[i].servingSize, recipesList.recipes[i].classification);
@@ -364,36 +448,62 @@ void ExportRecipes(recipesType recipesList)
 }
 
 /*
+This function loads recipes from a file to the program.
+@param *recipesList A pointer to a struct that contains the array of food items and the count of food items.
+*/
+// void ImportRecipes(recipesType *recipesList)
+// {
+//     FILE *fileptr;
+//     string20 filename;
+    
+//     char ch;
+//     int i;
+//     int found = 0;
+
+//     string20 strtemp;
+
+//     /* Gets the filename */
+//     printf("File name (including \".txt\"): ");
+//     do {
+//         getStrInput(filename, 20);  // 16 characters + ".txt"
+//     } while (strcmp(filename, "") == 0);
+
+//     fileptr = fopen(filename, "r");
+
+//     if (fileptr != NULL)
+//     {
+        
+//     } else
+//     {
+//         displayInfoVar(filename, "does not exist.");    
+//     }
+
+//     fclose(fileptr);
+// }
+
+/*
 This function...
 */
-void ImportRecipes()
+void GenerateShoppingList()
 {
 
 }
 
-// /*
-// This function...
-// */
-// void funcName()
-// {
+/*
+This function...
+*/
+void ScanRecipesByIngredient()
+{
 
-// }
+}
 
-// /*
-// This function...
-// */
-// void funcName()
-// {
+/*
+This function...
+*/
+void RecommendMenu()
+{
 
-// }
-
-// /*
-// This function...
-// */
-// void funcName()
-// {
-
-// }
+}
 
 // /*
 // This function...

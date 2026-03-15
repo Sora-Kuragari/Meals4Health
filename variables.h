@@ -1,4 +1,6 @@
 /* VARIABLES */
+#define MAX 50
+
 typedef char string15[16];
 typedef char string20[21];
 typedef char string50[51];  // For Username and Password
@@ -39,7 +41,7 @@ typedef struct dishTag dishType;
 struct recipesTag
 {
     dishType recipes[50];
-    int recipeCount;
+    int Count;
 };
 
 typedef struct recipesTag recipesType;

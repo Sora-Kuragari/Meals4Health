@@ -12,8 +12,8 @@ John Hayden R. Acosta, DLSU ID# 12504971
 #include "variables.h"
 
 #include "file.c"
-#include "functions.c"
 #include "display.c"
+#include "functions.c"
 
 /*
 This function will make the user input and verify whether the username and password is valid.
@@ -54,43 +54,45 @@ void signup(string50 username[], string50 password[], int *numOfAcc)
     string50 passInput;
     char ch;
     int i;
-    int isValid, found;
+    int isValid = 0;
 
     scanf("%c", &ch);
     
     /* Username and Password Input */
     // (Username must unique and not empty)
     do {
+        printf("Username: ");
         getStrInput(userInput, 50);
 
-        found = 0;
-        isValid = 0;
-
-        for (i = 0; i < *numOfAcc && found != 1; i++)
+        i = 0;
+        do
         {
-            if (strcmp(username[i], userInput) == 0)
+            if (strcmp(userInput, "") == 0)
             {
-                found = 1;
-                isValid = 0;
-            } else if (strcmp(userInput, "") == 0)
+                displayInfo("Username must not be empty.");
+            } else if (strcmp(username[i], userInput) == 0)
             {
-                found = 1;
-                isValid = 0;
-            }
+                displayInfoVar(userInput, "is already taken.");
+            } else
             {
                 isValid = 1;
             }
-        }
+            i++;
+        } while (i < *numOfAcc && isValid != 1);
 
     } while (isValid != 1);
     
     // (Password must not be empty)
     isValid = 0;
     do {
+        printf("Password: ");
         getStrInput(passInput, 50);
         if (strcmp(passInput, "") != 0)
         {
             isValid = 1;
+        } else
+        {
+            displayInfo("Password must not be empty.");
         }
     } while (isValid != 1);
 
@@ -99,19 +101,21 @@ void signup(string50 username[], string50 password[], int *numOfAcc)
     strcpy(password[*numOfAcc], passInput);
 
     *numOfAcc = *numOfAcc + 1;
+
+    displayInfoVar(userInput, "account has been added!");
     
     // Update the file containing the usernames and passwords
     updateAccounts(username, password, *numOfAcc);
 
 }
 
-void updateRecipeBox(recipesType recipesList)
+void updateRecipeBox(recipesType *recipesList, foodItemsType *foodItemsList)
 {
     int choice;
     char buffer;
     do {
         displayBreaker();
-        printf("[ Update Recipe Box ]");
+        printf("[ Update Recipe Box ]\n\n");
         // Choices
         printf("[1] - Add Food-Calorie Info\n");
         printf("[2] - View Food-Calorie Chart\n");
@@ -136,43 +140,76 @@ void updateRecipeBox(recipesType recipesList)
         {
         // Add Food-Calorie Info
         case 1:
-            AddFoodCalorieInfo();
+            AddFoodCalorieInfo(foodItemsList);
             break;
 
         // View Food-Calorie Chart
         case 2:
+            ViewFoodCalorieChart(*foodItemsList);
             break;
+
+        // Save Calorie Info
         case 3:
+            SaveCalorieInfo(*foodItemsList);
             break;
+
+        // Load Calorie Info
         case 4:
+            LoadCalorieInfo(foodItemsList);
             break;
+
+        // Add Recipe
         case 5:
+            AddRecipe(recipesList, *foodItemsList);
             break;
+
+        // Modify Recipe
         case 6:
+            ModifyRecipe();
             break;
+
+        // Delete Recipe
         case 7:
+            DeleteRecipe();
             break;
+
+        // List Recipe Titles
         case 8:
+            ListRecipeTitles();
             break;
+
+        // Scan Recipes
         case 9:
+            ScanRecipes(recipesList);
             break;
+
+        // Search Recipe By Title
         case 10:
+            SearchRecipeByTitle();
             break;
+
+        // Export Recipes
         case 11:
+            ExportRecipes(*recipesList);
             break;
+
+        // Import Recipes
         case 12:
+            ImportRecipes(recipesList);
             break;
+
+        // Back
         case 13:
             break;
         
         default:
-            displayError("Invalid Input");
+            displayInfo("Invalid Input");
             break;
         }
     } while (choice != 13);
 }
 
-void accessRecipeBox(recipesType recipesList)
+void accessRecipeBox(recipesType *recipesList, foodItemsType *foodItemsList)
 {
     int choice;
     do {
@@ -227,7 +264,7 @@ void accessRecipeBox(recipesType recipesList)
             break;
         
         default:
-            displayError("Invalid Input");
+            displayInfo("Invalid Input");
             break;
         }
     } while (choice != 8);
@@ -241,7 +278,11 @@ int main()
     string50 username[20];
     string50 password[20];
 
+    foodItemsType foodItemsList;
     recipesType recipesList;
+
+    foodItemsList.Count = 0;
+    recipesList.Count = 0;
 
     numOfAcc = getAccounts(username, password);
 
@@ -263,17 +304,17 @@ int main()
             // Requires the user to login
             if (login(username, password, numOfAcc))
             {
-                displayBreaker();
-                updateRecipeBox(recipesList);
+                displayInfo("Access Granted!");
+                updateRecipeBox(&recipesList, &foodItemsList);
             }   else
             {
-                displayError("Invalid username or password");
+                displayInfo("Invalid username or password");
             }      
             break;
 
         // Access Recipe Box
         case 2:
-            accessRecipeBox(recipesList);
+            accessRecipeBox(&recipesList, &foodItemsList);
             break;
 
         // Accounts
@@ -305,7 +346,7 @@ int main()
 
                 // ERROR
                 default:
-                    displayError("Invalid Input");
+                    displayInfo("Invalid Input");
                     break;
                 }
             } while (choice != 3);
@@ -318,7 +359,7 @@ int main()
             
         // Error
         default:
-            displayError("Invalid Input");
+            displayInfo("Invalid Input");
             break;
         }
     } while (choice != 4);

@@ -195,7 +195,7 @@ void LoadCalorieInfo(foodItemsType *foodList)
     /* Gets the filename */
     printf("File name: ");
     do {
-        getStrInput(filename, 20);  // 16 characters + ".txt"
+        getStrInput(filename, 20);
     } while (strcmp(filename, "") == 0);
 
     fileptr = fopen(filename, "r");
@@ -208,15 +208,16 @@ void LoadCalorieInfo(foodItemsType *foodList)
             // Get all the information and put them on the last index without changing the count
             getStrInputFile(fileptr, strtemp+1);
             strtemp[0] = ch; // Places the first char that was scanned on the while condition
+            
+            strcpy(foodList->ingredient[foodList->Count].Name, strtemp);
 
+            // Gets Quantity, Units and Calories
             fscanf(fileptr, "%f%c%s%c%f%c%c",     
                 &(foodList->ingredient[foodList->Count].Quantity), &ch,
                 foodList->ingredient[foodList->Count].Units, &ch,
-                &(foodList->ingredient[foodList->Count].Calories), &ch, &ch
-                );
+                &(foodList->ingredient[foodList->Count].Calories), &ch, &ch);
 
-            strcpy(foodList->ingredient[foodList->Count].Name, strtemp);
-
+                
             i = 0;
             found = 0;
             while (found != 1 && i < foodList->Count)
@@ -227,18 +228,25 @@ void LoadCalorieInfo(foodItemsType *foodList)
                     found = 1;
 
                     displaySeparator();
-                    printf("Replace:\n");
+
+                    displayInfoVar(strtemp, "already exist.");
+
+                    printf("%-10s", "Replace: ");
                     printf("%s - %.2f %s - %.2f Calories\n", foodList->ingredient[i].Name, foodList->ingredient[i].Quantity, foodList->ingredient[i].Units, foodList->ingredient[i].Calories);
-                    printf("With:\n");
+                    printf("%-10s", "With: ");
                     printf("%s - %.2f %s - %.2f Calories\n", strtemp, foodList->ingredient[foodList->Count].Quantity, foodList->ingredient[foodList->Count].Units, foodList->ingredient[foodList->Count].Calories);
 
+                    displaySeparator();
                     if (displayConfirmation() == 1)
                     {
-                        displaySeparator();
+
+                        strcpy(foodList->ingredient[i].Name, strtemp);
+                        foodList->ingredient[i].Quantity = foodList->ingredient[foodList->Count].Quantity;
+                        strcpy(foodList->ingredient[i].Units, foodList->ingredient[foodList->Count].Units);
+                        foodList->ingredient[i].Calories = foodList->ingredient[foodList->Count].Calories;
                         displayInfoVar(strtemp, "has been replaced.");
                     } else
                     {
-                        displaySeparator();
                         displayInfoVar(strtemp, "skipped.");
                     }
                     
@@ -251,8 +259,7 @@ void LoadCalorieInfo(foodItemsType *foodList)
             {
                 // Increment Count
                 foodList->Count += 1;
-
-                displayInfoVar(strtemp, "has been added");
+                displayInfoVar(strtemp, "has been added.");
             }
         }
 
@@ -321,7 +328,7 @@ void AddRecipe(recipesType *recipesList, foodItemsType foodList)
         getStrInput(string, 15);
         
         // Checks if its empty
-        if (strcmp(string, "") == 0 || strcmp(string, "starter") == 0 || strcmp(string, "main") == 0 || strcmp(string, "dessert") == 0) 
+        if (strcmp(string, "") == 0 || (strcmp(string, "starter") != 0 && strcmp(string, "main") != 0 && strcmp(string, "dessert") != 0))
         {
             displayInfo("Input either \"starter\", \"main\", or \"dessert\".");
             unique = 0;
@@ -332,6 +339,8 @@ void AddRecipe(recipesType *recipesList, foodItemsType foodList)
     // Request the user to input the number of servings
     printf("Number of Servings: ");
     scanf("%d", &num);
+
+    recipesList->Count += 1;
     
 }
 
@@ -384,9 +393,13 @@ void ListRecipeTitles()
 /*
 This function...
 */
-void ScanRecipes()
+void ScanRecipes(recipesType *recipesList)
 {
-
+    int i;
+    for (i = 0; i < recipesList->Count; i++)
+    {
+        printf("%s", recipesList->recipes[i].dishName);
+    }
 }
 
 /*
@@ -431,11 +444,11 @@ void ExportRecipes(recipesType recipesList)
                 fprintf(fileptr, "%.2f %s %s\n", recipesList.recipes[i].ingredients[j].Quantity, recipesList.recipes[i].ingredients[j].Units, recipesList.recipes[i].ingredients[j].Name);
             }
             
-            fprintf(fileptr, "Steps %d\n", recipesList.recipes[i].intructionsCount);
+            fprintf(fileptr, "Steps %d\n", recipesList.recipes[i].instructionsCount);
             // Loops until all instruction (steps) is printed
             for (j = 0; j < recipesList.recipes[i].ingredientsCount; j++)
             {
-                fprintf(fileptr, "%s\n", recipesList.recipes[i].intructions[j]);
+                fprintf(fileptr, "%s\n", recipesList.recipes[i].instructions[j]);
             }
             fprintf(fileptr, "\n");
         }
@@ -451,35 +464,177 @@ void ExportRecipes(recipesType recipesList)
 This function loads recipes from a file to the program.
 @param *recipesList A pointer to a struct that contains the array of food items and the count of food items.
 */
-// void ImportRecipes(recipesType *recipesList)
-// {
-//     FILE *fileptr;
-//     string20 filename;
+void ImportRecipes(recipesType *recipesList)
+{
+    FILE *fileptr;
+    string20 filename;
     
-//     char ch;
-//     int i;
-//     int found = 0;
+    char ch;
+    int i, j;
+    int found;
 
-//     string20 strtemp;
+    string20 strtemp;
+    // int ingredient;
+    // int steps;
 
-//     /* Gets the filename */
-//     printf("File name (including \".txt\"): ");
-//     do {
-//         getStrInput(filename, 20);  // 16 characters + ".txt"
-//     } while (strcmp(filename, "") == 0);
+    /* Gets the filename */
+    printf("File name: ");
+    do {
+        getStrInput(filename, 20);
+    } while (strcmp(filename, "") == 0);
 
-//     fileptr = fopen(filename, "r");
+    if (strcmp(filename, "EXIT") != 0)
+    {
+        fileptr = fopen(filename, "r");
+    
+        if (fileptr != NULL)
+        {
+            while (fscanf(fileptr, "%c", &ch) != -1 && recipesList->Count < MAX)
+            {
+                // Gets the remaining string of the name
+                getStrInputFile(fileptr, strtemp+1);
+                strtemp[0] = ch;
+                
+                strcpy(recipesList->recipes[recipesList->Count].dishName, strtemp);
+                
+                // Gets the Serving Size, Classification and Ingredients Count
+                fscanf(fileptr, "%d%c%s%c%s%c%d%c", 
+                    &(recipesList->recipes[recipesList->Count].servingSize), &ch,
+                    recipesList->recipes[recipesList->Count].classification, &ch, strtemp, &ch,
+                    &(recipesList->recipes[recipesList->Count].ingredientsCount), &ch);
+                    
+                // Loops to get the ingredients
+                for (i = 0; i < recipesList->recipes[recipesList->Count].ingredientsCount; i++)
+                {
+                    fscanf(fileptr, "%f%c%s%c",
+                        &(recipesList->recipes[recipesList->Count].ingredients[i].Quantity), &ch,
+                        recipesList->recipes[recipesList->Count].ingredients[i].Units, &ch
+                    );
+                    
+                    getStrInputFile(fileptr, recipesList->recipes[recipesList->Count].ingredients[i].Name);
+                }
+                
+                fscanf(fileptr, "%s%c%d%c",
+                    strtemp, &ch,
+                    &(recipesList->recipes[recipesList->Count].instructionsCount), &ch
+                );
+                
+                // Loops to get the instruction (steps)
+                for (i = 0; i < recipesList->recipes[recipesList->Count].ingredientsCount; i++)
+                {
+                    getStrInputFile(fileptr, recipesList->recipes[recipesList->Count].instructions[i]);
+                }
+                
+                // Last Next Line
+                fscanf(fileptr, "%c", &ch);
+                i = 0;
+                found = 0;
+                while (found != 1 && i < recipesList->Count)
+                { 
+                    if (strcmp(recipesList->recipes[i].dishName, recipesList->recipes[recipesList->Count].dishName) == 0)
+                    {
+                        found = 1;
 
-//     if (fileptr != NULL)
-//     {
-        
-//     } else
-//     {
-//         displayInfoVar(filename, "does not exist.");    
-//     }
+                        displaySeparator();
+                        displayInfoVar(recipesList->recipes[recipesList->Count].dishName, "already exist.");
+                        
+                        /* display the information from the files*/
+                        printf("Recipe from file: \n");
+                        printf("\t%s - %d people - %s\n",
+                            recipesList->recipes[recipesList->Count].dishName,
+                            recipesList->recipes[recipesList->Count].servingSize,
+                            recipesList->recipes[recipesList->Count].classification
+                            );
 
-//     fclose(fileptr);
-// }
+                        printf("\t%d Ingredients: \n", recipesList->recipes[recipesList->Count].ingredientsCount);
+                        for (j = 0; j < recipesList->recipes[recipesList->Count].ingredientsCount; j++)
+                        {
+                            printf("\t%d. %.2f %s - %s\n", j+1,
+                                recipesList->recipes[recipesList->Count].ingredients[j].Quantity,
+                                recipesList->recipes[recipesList->Count].ingredients[j].Units,
+                                recipesList->recipes[recipesList->Count].ingredients[j].Name
+                                );
+                        }
+                        
+                        printf("\t%d Instructions: \n", recipesList->recipes[recipesList->Count].ingredientsCount);
+                        for (j = 0; j < recipesList->recipes[recipesList->Count].ingredientsCount; j++)
+                        {
+                            printf("\t%d. %s\n", j+1,
+                                recipesList->recipes[recipesList->Count].instructions[j]
+                                );
+                        }
+
+                        /* display the information from the program*/
+                        printf("Recipe from program: \n");
+                        printf("\t%s - %d people - %s\n",
+                            recipesList->recipes[i].dishName,
+                            recipesList->recipes[i].servingSize,
+                            recipesList->recipes[i].classification
+                            );
+
+                        printf("\t%d Ingredients: \n", recipesList->recipes[i].ingredientsCount);
+                        for (j = 0; j < recipesList->recipes[i].ingredientsCount; j++)
+                        {
+                            printf("\t%d. %.2f %s - %s\n", j+1,
+                                recipesList->recipes[i].ingredients[j].Quantity,
+                                recipesList->recipes[i].ingredients[j].Units,
+                                recipesList->recipes[i].ingredients[j].Name
+                                );
+                        }
+                        
+                        printf("\t%d Instructions: \n", recipesList->recipes[i].ingredientsCount);
+                        for (j = 0; j < recipesList->recipes[i].ingredientsCount; j++)
+                        {
+                            printf("\t%d. %s\n", j+1,
+                                recipesList->recipes[i].instructions[j]
+                                );
+                        }
+                        // Confirms whether to replace or not
+                        if (displayConfirmation() == 1)
+                        {
+                            // Name, Serving Size, Classification
+                            strcpy(recipesList->recipes[i].dishName, recipesList->recipes[i].dishName);
+                            strcpy(recipesList->recipes[i].classification, recipesList->recipes[i].classification);
+                            recipesList->recipes[i].servingSize = recipesList->recipes[i].servingSize;
+
+                            // Loop to update ingredients
+                            for (j = 0; j < recipesList->recipes[i].ingredientsCount; j++)
+                            {
+                                strcpy(recipesList->recipes[i].ingredients[j].Name, recipesList->recipes[i].ingredients[j].Name);
+                                recipesList->recipes[i].ingredients[j].Quantity = recipesList->recipes[i].ingredients[j].Quantity;
+                                strcpy(recipesList->recipes[i].ingredients[j].Units, recipesList->recipes[i].ingredients[j].Units);
+                            }
+
+                            // Loop to update instruction
+                            for (j = 0; j < recipesList->recipes[i].instructionsCount; j++)
+                            {
+                                strcpy(recipesList->recipes[i].instructions[j], recipesList->recipes[i].instructions[j]);
+                            }
+
+                            displayInfoVar(recipesList->recipes[recipesList->Count].dishName, "has been replaced.");
+                        } else
+                        {
+                            displayInfoVar(recipesList->recipes[recipesList->Count].dishName, "skipped.");
+                        }
+                    }
+                    i++;
+                }
+
+                // If its unique, increment count
+                if (found != 1)
+                {
+                    recipesList->Count += 1;
+                    displayInfoVar(recipesList->recipes[recipesList->Count].dishName, "has been added.");
+                }
+            }
+        } else
+        {
+            displayInfoVar(filename, "does not exist.");    
+        }
+    
+        fclose(fileptr);
+    }
+}
 
 /*
 This function...

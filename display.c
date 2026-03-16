@@ -5,7 +5,7 @@ void displayBreaker()
 
 void displaySeparator()
 {
-    printf("---------------------------------------");
+    printf("---------------------------------------\n");
 }
 
 void displayInfo(char string[])

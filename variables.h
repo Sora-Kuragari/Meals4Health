@@ -29,11 +29,11 @@ struct dishTag
     string20 dishName;
     string15 classification;
     ingredientsType ingredients[20];
-    string70 intructions[15];
+    string70 instructions[15];
     int servingSize;
 
     int ingredientsCount;
-    int intructionsCount;
+    int instructionsCount;
 };
 
 typedef struct dishTag dishType;

@@ -120,3 +120,17 @@ void updateAccounts(string50 username[], string50 password[], int numOfAcc)
 
     fclose(fileptr);
 }
+
+/*
+This function swaps two recipes information 
+@param *a pointer to the first recipe
+@param *b pointer to the second recipe
+*/
+void swaprecipe(dishType *a, dishType *b)
+{
+    dishType temp;
+
+    temp = *a;
+    *a = *b;
+    *b = temp;
+}

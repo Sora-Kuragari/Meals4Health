@@ -16,15 +16,17 @@ void displayInfo(char string[])
 int displayConfirmation()
 {
     int confirm = 0;
-    string15 string;
+    char ch;
 
-    printf("Are you sure? Type \"YES\" to confirm. > ");
-    getStrInput(string, 15);
+    do {
+        printf("Are you sure? [Y/N]: ");
+        scanf("%c", &ch);
 
-    if (strcmp(string, "YES") == 0)
-    {
-        confirm = 1;
-    }
+        if (ch == 'Y')
+        {
+            confirm = 1;
+        }
+    } while (ch != 'Y' && ch != 'N');
 
     return confirm;
 }

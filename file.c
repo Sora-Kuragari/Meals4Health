@@ -126,11 +126,39 @@ This function swaps two recipes information
 @param *a pointer to the first recipe
 @param *b pointer to the second recipe
 */
-void swaprecipe(dishType *a, dishType *b)
+void swapRecipe(dishType *a, dishType *b)
 {
     dishType temp;
 
     temp = *a;
     *a = *b;
     *b = temp;
+}
+
+/*
+This function swaps two ingredients information 
+@param *a pointer to the first recipe
+@param *b pointer to the second recipe
+*/
+void swapIngredient(ingredientsType *a, ingredientsType *b)
+{
+    ingredientsType temp;
+
+    temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+/*
+This function swaps two instructions 
+@param *a pointer to the first instruction
+@param *b pointer to the second instruction
+*/
+void swapInstruction(string70 *a, string70 *b)
+{
+    string70 temp;
+
+    strcpy(temp, a);
+    strcpy(a, b);
+    strcpy(b, temp);
 }

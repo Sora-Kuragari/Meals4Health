@@ -7,16 +7,20 @@ John Hayden R. Acosta, DLSU ID# 12504971
 *********************************************************************************************************/
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "variables.h"
 
 #include "file.c"
-#include "display.c"
 #include "functions.c"
 
 /*
 This function will make the user input and verify whether the username and password is valid.
+@param username[] arrays containing the usernames
+@param password[] arrays containing the passwords
+@param numOfAcc number of accounts
 @return 0 - Invalid, 1 - Valid
 */
 int login(string50 username[], string50 password[], int numOfAcc)
@@ -24,10 +28,7 @@ int login(string50 username[], string50 password[], int numOfAcc)
     int isValid = 0;
     string50 userInput;
     string50 passInput;
-    char ch;
     int i;
-
-    scanf("%c", &ch);
     
     // Username and Password Input
     printf("Username: ");
@@ -48,37 +49,44 @@ int login(string50 username[], string50 password[], int numOfAcc)
     return isValid;
 }
 
+/*
+This function adding a new account
+@param username[] arrays containing the usernames
+@param password[] arrays containing the passwords
+@param numOfAcc number of accounts
+*/
 void signup(string50 username[], string50 password[], int *numOfAcc)
 {
     string50 userInput;
     string50 passInput;
-    char ch;
     int i;
-    int isValid = 0;
+    int isValid;
 
-    scanf("%c", &ch);
     
     /* Username and Password Input */
     // (Username must unique and not empty)
     do {
+        isValid = 1;
+
         printf("Username: ");
         getStrInput(userInput, 50);
 
-        i = 0;
-        do
+        if (strcmp(userInput, "") == 0)
         {
-            if (strcmp(userInput, "") == 0)
-            {
-                displayInfo("Username must not be empty.");
-            } else if (strcmp(username[i], userInput) == 0)
+            displayInfo("Username must not be empty.");
+            isValid = 0;
+        }
+
+        i = 0;
+        while (i < *numOfAcc && isValid == 1)
+        {
+            if (strcmp(username[i], userInput) == 0)
             {
                 displayInfoVar(userInput, "is already taken.");
-            } else
-            {
-                isValid = 1;
+                isValid = 0;
             }
             i++;
-        } while (i < *numOfAcc && isValid != 1);
+        } 
 
     } while (isValid != 1);
     
@@ -109,10 +117,21 @@ void signup(string50 username[], string50 password[], int *numOfAcc)
 
 }
 
-void updateRecipeBox(recipesType *recipesList, foodItemsType *foodItemsList)
+/*
+This function is the main for Update Recipe Box
+@param recipesList[] array of recipes
+@param foodItemsList[] array of ingredients
+@param *foodItemsCount a pointer to the number of recipes inside recipesList
+@param *recipesListCount a pointer to the number of ingredients inside foodItemsList
+*/
+void updateRecipeBox(recipesType recipesList[], foodItemsType foodItemsList[], int *foodItemsCount, int *recipesListCount)
 {
+    int i;
+    int index;
     int choice;
     char buffer;
+    string20 name;
+
     do {
         displayBreaker();
         printf("[ Update Recipe Box ]\n\n");
@@ -133,69 +152,91 @@ void updateRecipeBox(recipesType *recipesList, foodItemsType *foodItemsList)
 
         printf("\n> ");
         scanf("%d", &choice);
-
         scanf("%c", &buffer);
 
         switch (choice)
         {
         // Add Food-Calorie Info
         case 1:
-            AddFoodCalorieInfo(foodItemsList);
+            AddFoodCalorieInfo(foodItemsList, foodItemsCount);
             break;
 
         // View Food-Calorie Chart
         case 2:
-            ViewFoodCalorieChart(*foodItemsList);
+            ViewFoodCalorieChart(foodItemsList, foodItemsCount);
             break;
 
         // Save Calorie Info
         case 3:
-            SaveCalorieInfo(*foodItemsList);
+            SaveCalorieInfo(foodItemsList, foodItemsCount);
             break;
 
         // Load Calorie Info
         case 4:
-            LoadCalorieInfo(foodItemsList);
+            LoadCalorieInfo(foodItemsList, foodItemsCount);
             break;
 
         // Add Recipe
         case 5:
-            AddRecipe(recipesList, *foodItemsList);
+            AddRecipe(recipesList, recipesListCount);
             break;
 
         // Modify Recipe
         case 6:
-            ModifyRecipe();
+            if (*recipesListCount >= 1)
+            {
+                ListRecipeTitles(recipesList, recipesListCount);
+
+                printf("Recipe Name: ");
+                getStrInput(name, 20);
+    
+                if (strcmp(name, "") != 0)
+                {
+                    for (i = 0; i < *recipesListCount; i++)
+                    {
+                        if (strcmp(name, recipesList[i].dishName) == 0)
+                        {
+                            index = i;
+                        }
+                    }
+    
+                    ModifyRecipe(recipesList, index);
+                }
+            } else
+            {
+                displayInfo("No recipe to modify.");
+            }
+
             break;
 
         // Delete Recipe
         case 7:
-            DeleteRecipe();
+            DeleteRecipe(recipesList, recipesListCount);
             break;
 
         // List Recipe Titles
         case 8:
-            ListRecipeTitles();
+            ListRecipeTitles(recipesList, recipesListCount);
             break;
 
         // Scan Recipes
         case 9:
-            ScanRecipes(recipesList);
+            ScanRecipes(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
 
         // Search Recipe By Title
         case 10:
-            SearchRecipeByTitle();
+            SearchRecipeByTitle(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
 
         // Export Recipes
         case 11:
-            ExportRecipes(*recipesList);
+            ExportRecipes(recipesList, *recipesListCount);
             break;
 
         // Import Recipes
         case 12:
-            ImportRecipes(recipesList);
+            ImportRecipes(recipesList, recipesListCount);
             break;
 
         // Back
@@ -208,13 +249,21 @@ void updateRecipeBox(recipesType *recipesList, foodItemsType *foodItemsList)
         }
     } while (choice != 13);
 }
-
-void accessRecipeBox(recipesType *recipesList, foodItemsType *foodItemsList)
+/*
+This function is the main for Access Recipe Box
+@param recipesList[] a pointer to the array of recipes
+@param foodItemsList[] a pointer to the array of ingredients
+@param *foodItemsCount a pointer to the number of recipes inside recipesList
+@param *recipesListCount a pointer to the number of ingredients inside foodItemsList
+*/
+void accessRecipeBox(recipesType recipesList[], foodItemsType foodItemsList[], int *recipesListCount, int *foodItemsCount)
 {
     int choice;
+    char ch;
+
     do {
         displayBreaker();
-        printf("[ Access Recipe Box ]");
+        printf("[ Access Recipe Box ]\n\n");
 
         // Choices
         printf("[1] - Import Recipes\n");
@@ -228,35 +277,43 @@ void accessRecipeBox(recipesType *recipesList, foodItemsType *foodItemsList)
 
         printf("\n> ");
         scanf("%d", &choice);
+        scanf("%c", &ch);
 
         switch (choice)
         {
         // Import Recipes
         case 1:
+            ImportRecipes(recipesList, recipesListCount);
             break;
 
         // List Recipe Titles
         case 2:
+            ListRecipeTitles(recipesList, recipesListCount);
             break;
 
         // Scan Recipes
         case 3:
+            ScanRecipes(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
 
         // Search Recipe by Titles
         case 4:
+            SearchRecipeByTitle(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
         
         // Generate Shopping List
         case 5:
+            GenerateShoppingList(recipesList, recipesListCount);
             break;
 
         // Scan Recipes by Ingredient
         case 6:
+            ScanRecipesByIngredient(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
 
         // Recommend Menu
         case 7:
+            RecommendMenu(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
 
         // Back to Main Menu
@@ -270,20 +327,27 @@ void accessRecipeBox(recipesType *recipesList, foodItemsType *foodItemsList)
     } while (choice != 8);
 }
 
+/*
+This function is the starting point of the program
+*/
 int main()
 {
     // Variables
     int choice;
+    char ch;
     int numOfAcc;
     string50 username[20];
     string50 password[20];
 
-    foodItemsType foodItemsList;
-    recipesType recipesList;
+    foodItemsType foodItemsList[50];
+    recipesType recipesList[50];
 
-    foodItemsList.Count = 0;
-    recipesList.Count = 0;
+    int foodItemsCount = 0;
+    int recipesCount = 0;
 
+    srand(time(0)); // Set seed
+
+    // Get the number of account and read the "accounts.txt" for other accounts
     numOfAcc = getAccounts(username, password);
 
     do {
@@ -297,6 +361,7 @@ int main()
 
         printf("\n> ");
         scanf("%d", &choice);
+        scanf("%c", &ch);
         switch (choice)
         {
         // Update Recipe Box
@@ -305,7 +370,7 @@ int main()
             if (login(username, password, numOfAcc))
             {
                 displayInfo("Access Granted!");
-                updateRecipeBox(&recipesList, &foodItemsList);
+                updateRecipeBox(recipesList, foodItemsList, &foodItemsCount, &recipesCount);
             }   else
             {
                 displayInfo("Invalid username or password");
@@ -314,7 +379,7 @@ int main()
 
         // Access Recipe Box
         case 2:
-            accessRecipeBox(&recipesList, &foodItemsList);
+            accessRecipeBox(recipesList, foodItemsList, &recipesCount, &foodItemsCount);
             break;
 
         // Accounts
@@ -329,6 +394,7 @@ int main()
                 printf("\n> ");
 
                 scanf("%d", &choice);
+                scanf("%c", &ch);
                 switch (choice)
                 {
                 // Add Account

@@ -384,40 +384,43 @@ int main()
 
         // Accounts
         case 3:
-            do {
-                numOfAcc = getAccounts(username, password);
+            signup(username, password, &numOfAcc);
 
-                displayBreaker();                
-                printf("[1] - Add Account\n");
-                printf("[2] - Remove Account\n");
-                printf("[3] - Back\n");
-                printf("\n> ");
+            /* Feature? */
+            // do {
+            //     numOfAcc = getAccounts(username, password);
 
-                scanf("%d", &choice);
-                scanf("%c", &ch);
-                switch (choice)
-                {
-                // Add Account
-                case 1:
-                    signup(username, password, &numOfAcc);
-                    break;
+            //     displayBreaker();                
+            //     printf("[1] - Add Account\n");
+            //     printf("[2] - Remove Account\n");
+            //     printf("[3] - Back\n");
+            //     printf("\n> ");
 
-                // Remove Account
-                case 2:
-                    break;
+            //     scanf("%d", &choice);
+            //     scanf("%c", &ch);
+            //     switch (choice)
+            //     {
+            //     // Add Account
+            //     case 1:
+                    
+            //         break;
 
-                // BACK
-                case 3:
-                    break;
+            //     // Remove Account
+            //     case 2:
+            //         break;
 
-                // ERROR
-                default:
-                    displayInfo("Invalid Input");
-                    break;
-                }
-            } while (choice != 3);
-            choice = 0; // Reset
-            break; 
+            //     // BACK
+            //     case 3:
+            //         break;
+
+            //     // ERROR
+            //     default:
+            //         displayInfo("Invalid Input");
+            //         break;
+            //     }
+            // } while (choice != 3);
+            // choice = 0; // Reset
+            // break; 
 
         // Exit
         case 4:

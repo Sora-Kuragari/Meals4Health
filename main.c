@@ -13,7 +13,7 @@ John Hayden R. Acosta, DLSU ID# 12504971
 
 #include "variables.h"
 
-#include "file.c"
+#include "helper.c"
 #include "functions.c"
 
 /*

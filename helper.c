@@ -63,7 +63,7 @@ This function calculates the total calories on a recipe.
 @param index The index in which the recipe is located
 @return total calories
 */
-int calculateCalories(recipesType *recipesList, foodItemsType *foodList, int foodListCount, int index)
+float calculateCalories(recipesType *recipesList, foodItemsType *foodList, int foodListCount, int index)
 {
     int i, j;
     int exit;
@@ -107,7 +107,7 @@ void displayRecipe(recipesType recipesList[], foodItemsType foodList[], int food
     int found = 0;
 
     // Name, serving size, calorie
-    printf("%-25s%-10d%-10d\n", recipesList[index].dishName,
+    printf("%-25s%-10d%-10.2f\n", recipesList[index].dishName,
         recipesList[index].servingSize,
         calculateCalories(recipesList, foodList, foodListCount, index)
     );

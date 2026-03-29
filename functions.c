@@ -1296,8 +1296,8 @@ void RecommendMenu(recipesType recipesList[], foodItemsType foodList[], int *rec
 {
     int i;
     char ch;
-    int totalCalorie = 0;
-    int calorie = 0;
+    float totalCalorie = 0;
+    float calorie = 0;
 
     int indexVal[*recipesListCount];
     int index;
@@ -1313,7 +1313,7 @@ void RecommendMenu(recipesType recipesList[], foodItemsType foodList[], int *rec
     {
         displayBreaker();
         printf("Target Calorie Intake: ");
-        scanf("%d", &totalCalorie);
+        scanf("%f", &totalCalorie);
         scanf("%c", &ch);
     
         // initialize

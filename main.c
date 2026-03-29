@@ -356,7 +356,7 @@ int main()
 
         printf("[1] - Update Recipe Box\n");
         printf("[2] - Access Recipe Box\n");
-        printf("[3] - Account Settings\n");
+        printf("[3] - Add More Accounts\n");
         printf("[4] - Exit\n");
 
         printf("\n> ");

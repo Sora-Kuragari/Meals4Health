@@ -266,14 +266,15 @@ void accessRecipeBox(recipesType recipesList[], foodItemsType foodItemsList[], i
         printf("[ Access Recipe Box ]\n\n");
 
         // Choices
-        printf("[1] - Import Recipes\n");
-        printf("[2] - List Recipe Titles\n");
-        printf("[3] - Scan Recipes\n");
-        printf("[4] - Search Recipe by Title\n");
-        printf("[5] - Generate Shopping List\n");
-        printf("[6] - Scan Recipes by Ingredient\n");
-        printf("[7] - Recommend Menu\n");
-        printf("[8] - Return to Main Menu\n"); 
+        printf("[1] - Load Calorie Info\n");
+        printf("[2] - Import Recipes\n");
+        printf("[3] - List Recipe Titles\n");
+        printf("[4] - Scan Recipes\n");
+        printf("[5] - Search Recipe by Title\n");
+        printf("[6] - Generate Shopping List\n");
+        printf("[7] - Scan Recipes by Ingredient\n");
+        printf("[8] - Recommend Menu\n");
+        printf("[9] - Return to Main Menu\n"); 
 
         printf("\n> ");
         scanf("%d", &choice);
@@ -281,50 +282,54 @@ void accessRecipeBox(recipesType recipesList[], foodItemsType foodItemsList[], i
 
         switch (choice)
         {
-        // Import Recipes
+        // Load Calorie Info
         case 1:
+            LoadCalorieInfo(foodItemsList, foodItemsCount);
+            break;
+        // Import Recipes
+        case 2:
             ImportRecipes(recipesList, recipesListCount);
             break;
 
         // List Recipe Titles
-        case 2:
+        case 3:
             ListRecipeTitles(recipesList, recipesListCount);
             break;
 
         // Scan Recipes
-        case 3:
+        case 4:
             ScanRecipes(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
 
         // Search Recipe by Titles
-        case 4:
+        case 5:
             SearchRecipeByTitle(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
         
         // Generate Shopping List
-        case 5:
+        case 6:
             GenerateShoppingList(recipesList, recipesListCount);
             break;
 
         // Scan Recipes by Ingredient
-        case 6:
+        case 7:
             ScanRecipesByIngredient(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
 
         // Recommend Menu
-        case 7:
+        case 8:
             RecommendMenu(recipesList, foodItemsList, recipesListCount, foodItemsCount);
             break;
 
         // Back to Main Menu
-        case 8:
+        case 9:
             break;
         
         default:
             displayInfo("Invalid Input");
             break;
         }
-    } while (choice != 8);
+    } while (choice != 9);
 }
 
 /*
@@ -374,12 +379,20 @@ int main()
             }   else
             {
                 displayInfo("Invalid username or password");
-            }      
+            }
+
+            // Remove all info
+            foodItemsCount = 0;
+            recipesCount = 0;
             break;
 
         // Access Recipe Box
         case 2:
             accessRecipeBox(recipesList, foodItemsList, &recipesCount, &foodItemsCount);
+
+            // Remove all info
+            foodItemsCount = 0;
+            recipesCount = 0;
             break;
 
         // Accounts

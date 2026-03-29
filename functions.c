@@ -172,6 +172,7 @@ void SaveCalorieInfo(foodItemsType foodList[], int *foodListCount)
                 fprintf(fileptr, "\n");
             }
 
+            displayInfo("Food Item Info Saved.");
             fclose(fileptr);
         }
     } else

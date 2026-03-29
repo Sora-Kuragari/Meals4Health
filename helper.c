@@ -325,11 +325,11 @@ void swapIngredient(foodItemsType *a, foodItemsType *b)
 }
 
 /*
-This function swaps two instructions 
-@param *a pointer to the first instruction
-@param *b pointer to the second instruction
+This function swaps two string
+@param *a pointer to the first string
+@param *b pointer to the second string
 */
-void swapInstruction(string70 a, string70 b)
+void swapStrings(char *a, char *b)
 {
     string70 temp = "";
 

@@ -118,6 +118,70 @@ void signup(string50 username[], string50 password[], int *numOfAcc)
 }
 
 /*
+This function removes an account
+@param username[] arrays containing the usernames
+@param password[] arrays containing the passwords
+@param numOfAcc number of accounts
+*/
+void deleteAccount(string50 username[], string50 password[], int *numOfAcc)
+{
+    string50 userInput;
+    string50 passInput;
+    int i;
+    int index = -1;
+
+    
+    /* Username and Password Input */
+    do {
+        printf("Username to be deleted: ");
+        getStrInput(userInput, 50);
+
+        if (strcmp(userInput, "") == 0)
+        {
+            displayInfo("Username must not be empty.");
+        }
+
+        for (i = 0; i < *numOfAcc; i++)
+        {
+            if (strcmp(username[i], userInput) == 0)
+            {
+                index = i;
+            }
+        }
+    } while (strcmp(userInput, "") == 0);
+
+    if (index != -1)
+    {
+        printf("Password: ");
+        getStrInput(passInput, 50);
+
+        if (strcmp(password[index], passInput) == 0)
+        {
+            // Put the account at the last index
+            for (i = index; i < *numOfAcc-1; i++)
+            {
+                swapStrings(username[i], username[i+1]);
+                swapStrings(password[i], password[i+1]);
+            }
+
+            // Decrement
+            *numOfAcc = *numOfAcc - 1;
+
+            displayInfo("Account Removed.");
+        } else
+        {
+            displayInfo("Wrong Password");
+        }
+    } else
+    {
+        displayInfo("Account did not Exist");
+    }
+
+    // Update the file containing the usernames and passwords
+    updateAccounts(username, password, *numOfAcc);
+}
+
+/*
 This function is the main for Update Recipe Box
 @param recipesList[] array of recipes
 @param foodItemsList[] array of ingredients
@@ -361,7 +425,7 @@ int main()
 
         printf("[1] - Update Recipe Box\n");
         printf("[2] - Access Recipe Box\n");
-        printf("[3] - Add More Accounts\n");
+        printf("[3] - Settings\n");
         printf("[4] - Exit\n");
 
         printf("\n> ");
@@ -397,43 +461,44 @@ int main()
 
         // Accounts
         case 3:
-            signup(username, password, &numOfAcc);
+            // signup(username, password, &numOfAcc);
 
             /* Feature? */
-            // do {
-            //     numOfAcc = getAccounts(username, password);
+            do {
+                numOfAcc = getAccounts(username, password);
 
-            //     displayBreaker();                
-            //     printf("[1] - Add Account\n");
-            //     printf("[2] - Remove Account\n");
-            //     printf("[3] - Back\n");
-            //     printf("\n> ");
+                displayBreaker();                
+                printf("[1] - Add Account\n");
+                printf("[2] - Remove Account\n");
+                printf("[3] - Back\n");
+                printf("\n> ");
 
-            //     scanf("%d", &choice);
-            //     scanf("%c", &ch);
-            //     switch (choice)
-            //     {
-            //     // Add Account
-            //     case 1:
-                    
-            //         break;
+                scanf("%d", &choice);
+                scanf("%c", &ch);
+                switch (choice)
+                {
+                // Add Account
+                case 1:
+                    signup(username, password, &numOfAcc);
+                    break;
 
-            //     // Remove Account
-            //     case 2:
-            //         break;
+                // Remove Account
+                case 2:
+                    deleteAccount(username, password, &numOfAcc);
+                    break;
 
-            //     // BACK
-            //     case 3:
-            //         break;
+                // BACK
+                case 3:
+                    break;
 
-            //     // ERROR
-            //     default:
-            //         displayInfo("Invalid Input");
-            //         break;
-            //     }
-            // } while (choice != 3);
-            // choice = 0; // Reset
-            // break; 
+                // ERROR
+                default:
+                    displayInfo("Invalid Input");
+                    break;
+                }
+            } while (choice != 3);
+            choice = 0; // Reset
+            break; 
 
         // Exit
         case 4:

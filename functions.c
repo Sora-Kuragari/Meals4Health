@@ -411,7 +411,7 @@ void AddStep(recipesType recipesList[], int index, int num)
         // Loop until the last index goes to the specific index
         for (i = recipesList[index].instructionsCount; i > num - 1; i--)
         {
-            swapInstruction(recipesList[index].instructions[i], recipesList[index].instructions[i-1]);
+            swapStrings(recipesList[index].instructions[i], recipesList[index].instructions[i-1]);
         }
     }
 
@@ -436,7 +436,7 @@ void DeleteStep(recipesType recipesList[], int index, int num)
         // Loop until the instructions being removed is at the end of the array
         for (i = num-1; i < recipesList[index].instructionsCount; i++)
         {
-            swapInstruction(recipesList[index].instructions[i], recipesList[index].instructions[i+1]);
+            swapStrings(recipesList[index].instructions[i], recipesList[index].instructions[i+1]);
         }
     
         // Decrease number 

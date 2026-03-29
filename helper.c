@@ -16,6 +16,7 @@ void displaySeparator()
 
 /*
 This function display a info text
+@param string[] string the program what to send
 */
 void displayInfo(char string[])
 {
@@ -46,6 +47,8 @@ int displayConfirmation()
 
 /*
 This function display a info text with a variable at the start
+@param variable[] a string from a variable
+@param string[] string the program what to send
 */
 void displayInfoVar(char variable[], char string[])
 {
@@ -328,7 +331,7 @@ This function swaps two instructions
 */
 void swapInstruction(string70 a, string70 b)
 {
-    string70 temp;
+    string70 temp = "";
 
     strcpy(temp, a);
     strcpy(a, b);
@@ -337,7 +340,8 @@ void swapInstruction(string70 a, string70 b)
 
 /*
 This function sorts recipes into alphabetical order based on Ascii value
-@param *recipesList A pointer to a struct that contains the array of recipe and the count of recipes
+@param recipesList[] the array of recipe
+@param count number of recipes
 */
 void sortRecipes(recipesType recipesList[], int count)
 {

@@ -12,69 +12,75 @@ void AddFoodCalorieInfo(foodItemsType foodList[], int *foodListCount)
 
     displayBreaker();
 
-    // Gets the Name
-    do {
-        i = 0;
-        unique = 1;
-
-        printf("Item Name: ");
-        getStrInput(string, 20);
-        
-        // Checks if its empty
-        if (strcmp(string, "") == 0) 
-        {
-            displayInfo("Please input a Name.");
-            unique = 0;
-        }
-
-        // Loops through all the existing food items
-        while (i < *foodListCount && unique == 1)
-        {
-            // Checks if its a duplicate
-            if (strcmp(foodList[i].Name, string) == 0)
+    if (*foodListCount != 50)
+    {
+        // Gets the Name
+        do {
+            i = 0;
+            unique = 1;
+    
+            printf("Item Name: ");
+            getStrInput(string, 20);
+            
+            // Checks if its empty
+            if (strcmp(string, "") == 0) 
             {
-                displayInfoVar(string, "already exist.");
+                displayInfo("Please input a Name.");
                 unique = 0;
             }
-            i++;
-        } 
+    
+            // Loops through all the existing food items
+            while (i < *foodListCount && unique == 1)
+            {
+                // Checks if its a duplicate
+                if (strcmp(foodList[i].Name, string) == 0)
+                {
+                    displayInfoVar(string, "already exist.");
+                    unique = 0;
+                }
+                i++;
+            } 
+            
+        } while (unique != 1);
+    
+        // Puts the string into the respective parent struct
+        strcpy(foodList[*foodListCount].Name, string);
         
-    } while (unique != 1);
-
-    // Puts the string into the respective parent struct
-    strcpy(foodList[*foodListCount].Name, string);
+        // Gets the quantity
+        printf("Quantity: ");
+        scanf("%f", &number);
+        getchar(); // Gets the '\n'
+        foodList[*foodListCount].Quantity = number;
     
-    // Gets the quantity
-    printf("Quantity: ");
-    scanf("%f", &number);
-    getchar(); // Gets the '\n'
-    foodList[*foodListCount].Quantity = number;
-
-    // Gets the unit
-    printf("Unit: ");
-    getStrInput(string, 15);
-    strcpy(foodList[*foodListCount].Units, string);
-
-    // Gets the calorie
-    printf("Calories: ");
-    scanf("%f", &number);
-    getchar(); // Gets the '\n'
-    foodList[*foodListCount].Calories = number;
+        // Gets the unit
+        printf("Unit: ");
+        getStrInput(string, 15);
+        strcpy(foodList[*foodListCount].Units, string);
     
-    // Confirms whether the user inputs the correct information
-    printf("\n");
-    displaySeparator();
-    printf("Food Item: %s", foodList[*foodListCount].Name);
-    printf(" - %.2f %s", foodList[*foodListCount].Quantity, foodList[*foodListCount].Units);
-    printf(" - %.2f Calories\n", foodList[*foodListCount].Calories);
-    if (displayConfirmation() == 1)
-    {
-        displayInfo("Food Calorie Info Added");
-        // If YES then increment the foodList.Count by 1
-        *foodListCount = *foodListCount + 1;
+        // Gets the calorie
+        printf("Calories: ");
+        scanf("%f", &number);
+        getchar(); // Gets the '\n'
+        foodList[*foodListCount].Calories = number;
+        
+        // Confirms whether the user inputs the correct information
+        printf("\n");
+        displaySeparator();
+        printf("Food Item: %s", foodList[*foodListCount].Name);
+        printf(" - %.2f %s", foodList[*foodListCount].Quantity, foodList[*foodListCount].Units);
+        printf(" - %.2f Calories\n", foodList[*foodListCount].Calories);
+        if (displayConfirmation() == 1)
+        {
+            displayInfo("Food Calorie Info Added");
+            // If YES then increment the foodList.Count by 1
+            *foodListCount = *foodListCount + 1;
+        } else
+        {
+            displayInfo("Adding Food Calorie Info Cancelled");
+        }
     } else
     {
-        displayInfo("Adding Food Calorie Info Cancelled");
+        displayInfo("Food List is already full.");
     }
 }
 
@@ -299,7 +305,7 @@ void AddIngredients(recipesType recipesList[], int index)
         getStrInput(string, 20);
         if (strcmp(string, "") == 0)
         {
-            displayInfo("Enter name.");
+            displayInfo("Name cannot be empty.");
         }
     } while (strcmp(string, "") == 0);
     strcpy(recipesList[index].ingredients[recipesList[index].ingredientsCount].Name, string);
@@ -336,22 +342,29 @@ void DeleteIngredients(recipesType recipesList[], int index, int num)
 {
     int i;
 
-    // check if the num being deleted is in range
-    if (num <= recipesList[index].ingredientsCount && num >= 0)
+    // Check if there is more than one
+    if (recipesList[index].ingredientsCount != 1)
     {
-        // Loop until the ingredients being removed is at the end of the array
-        for (i = num-1; i < recipesList[index].ingredientsCount; i++)
+        // check if the num being deleted is in range
+        if (num <= recipesList[index].ingredientsCount && num >= 0)
         {
-            swapIngredient(&(recipesList[index].ingredients[i]), &(recipesList[index].ingredients[i+1]));
+            // Loop until the ingredients being removed is at the end of the array
+            for (i = num-1; i < recipesList[index].ingredientsCount; i++)
+            {
+                swapIngredient(&(recipesList[index].ingredients[i]), &(recipesList[index].ingredients[i+1]));
+            }
+        
+            // Decrease number 
+            recipesList[index].ingredientsCount -= 1;
+        
+            displayInfoVar(recipesList[index].ingredients[recipesList[index].ingredientsCount].Name, "has been removed.");
+        } else
+        {
+            displayInfo("Input is invalid");
         }
-    
-        // Decrease number 
-        recipesList[index].ingredientsCount -= 1;
-    
-        displayInfoVar(recipesList[index].ingredients[recipesList[index].ingredientsCount].Name, "has been removed.");
     } else
     {
-        displayInfo("Input is invalid");
+        displayInfo("Cannot delete ingredient any further.");
     }
 }
 
@@ -392,7 +405,7 @@ void AddStep(recipesType recipesList[], int index, int num)
     strcpy(recipesList[index].instructions[recipesList[index].instructionsCount], string);
 
     // if the instruction needs to be at a specific index
-    if (num < recipesList[index].instructionsCount && num > 0)
+    if (num <= recipesList[index].instructionsCount && num > 0)
     {
         // Loop until the last index goes to the specific index
         for (i = recipesList[index].instructionsCount; i > num - 1; i--)
@@ -417,16 +430,22 @@ void DeleteStep(recipesType recipesList[], int index, int num)
 {
     int i;
 
-    // Loop until the instructions being removed is at the end of the array
-    for (i = num-1; i < recipesList[index].instructionsCount; i++)
+    if (recipesList[index].instructionsCount != 1)
     {
-        swapInstruction(recipesList[index].instructions[i], recipesList[index].instructions[i+1]);
+        // Loop until the instructions being removed is at the end of the array
+        for (i = num-1; i < recipesList[index].instructionsCount; i++)
+        {
+            swapInstruction(recipesList[index].instructions[i], recipesList[index].instructions[i+1]);
+        }
+    
+        // Decrease number 
+        recipesList[index].instructionsCount -= 1;
+    
+        displayInfo("Instruction has been removed.");
+    } else
+    {
+        displayInfo("Cannot delete instructions any further.");
     }
-
-    // Decrease number 
-    recipesList[index].instructionsCount -= 1;
-
-    displayInfo("Instruction has been removed.");
 }
 
 /*
@@ -536,192 +555,133 @@ void AddRecipe(recipesType recipesList[], int *recipesListCount)
     int exit;
     char ch, buffer;
 
-    // Loops until the user inputs the dish name without being empty or duplicated from an existing dish
-    do {
-        i = 0;
-        unique = 1;
-
-        printf("Dish Name: ");
-        getStrInput(string, 20);
-        
-        // Checks if its empty
-        if (strcmp(string, "") == 0) 
-        {
-            displayInfo("Please input a Name.");
-            unique = 0;
-        }
-
-        // Loops through all the existing food items
-        while (i < *recipesListCount && unique == 1)
-        {
-            // Checks if its a duplicate
-            if (strcmp(recipesList[i].dishName, string) == 0)
+    if (*recipesListCount != 50)
+    {
+        // Loops until the user inputs the dish name without being empty or duplicated from an existing dish
+        do {
+            i = 0;
+            unique = 1;
+    
+            printf("Dish Name: ");
+            getStrInput(string, 20);
+            
+            // Checks if its empty
+            if (strcmp(string, "") == 0) 
             {
-                displayInfoVar(string, "already exist.");
+                displayInfo("Please input a Name.");
                 unique = 0;
             }
-            i++;
-        } 
-        
-    } while (unique != 1);
-    strcpy(recipesList[*recipesListCount].dishName, string);
     
-    // Loops until user inputs classification in the correct format
-    do {
-        unique = 1;
-        
-        printf("Classification: ");
-        getStrInput(string, 15);
-        
-        // Checks if its empty
-        if (strcmp(string, "") == 0 || (strcmp(string, "starter") != 0 && strcmp(string, "main") != 0 && strcmp(string, "dessert") != 0))
-        {
-            displayInfo("Input either \"starter\", \"main\", or \"dessert\".");
-            unique = 0;
-        }
-    } while (unique != 1);
-    strcpy(recipesList[*recipesListCount].classification, string);
-
-    // Request the user to input the number of servings
-    printf("Number of Servings: ");
-    scanf("%d", &num);
-    scanf("%c", &buffer);   // buffer
-    recipesList[*recipesListCount].servingSize = num;
-
-    recipesList[*recipesListCount].ingredientsCount = 0;
-    recipesList[*recipesListCount].instructionsCount = 0;
-
-    // Ingredients
-    i = 0;
-    exit = 0;
-
-    do {
-        AddIngredients(recipesList, *recipesListCount);
-        i++;
-
-        // If full
-        if (i >= 20)
-        {
-            printf("Ingredients Full");
-            exit = 1;
-        } else
-        {
-            // Ask if it needs more
-            printf("Add more ingredients? [Y/N]: ");
-            do
+            // Loops through all the existing food items
+            while (i < *recipesListCount && unique == 1)
             {
-                scanf("%c", &ch);
-                scanf("%c", &buffer);   // buffer
-                if (ch == 'N')
+                // Checks if its a duplicate
+                if (strcmp(recipesList[i].dishName, string) == 0)
                 {
-                    exit = 1;
+                    displayInfoVar(string, "already exist.");
+                    unique = 0;
                 }
-            } while (ch != 'Y' && ch != 'N');
-        }
-
-    } while (i < 20 && exit != 1);  // Loops until user indicates exit (must have at least 1) or ingredients is max
-    
-    // Instruction
-    i = 0;
-    exit = 0;
-    do {
-        AddStep(recipesList, *recipesListCount, i+1);
-        i++;
-
-        if (i >= 15)
-        {
-            printf("Instructions Full");
-            exit = 1;
-        } else
-        {
-            // Ask if it needs more
-            printf("Add more instructions? [Y/N]: ");
-            do
-            {
-                scanf("%c", &ch);
-                scanf("%c", &buffer);   // buffer
-                if (ch == 'N')
-                {
-                    exit = 1;
-                }
-            } while (ch != 'Y' && ch != 'N');
-        }
-
-    } while (i < 20 && exit != 1);  // Loops until user indicates exit (must have at least 1) or instructions is max
-    
-    // Confirms
-    printf("Add %s?\n", recipesList[*recipesListCount].dishName);
-    if (displayConfirmation() == 1)
-    {
-        displayInfoVar(recipesList[*recipesListCount].dishName, "has been added.");
-        *recipesListCount = *recipesListCount + 1;
-    }
-    
-}
-
-/*
-This function deletes the entire recipe information inputted by the user
-@param recipesList[] Array of recipes that contains information
-@param *recipesListCount The number of recipes inside recipesList[]
-*/
-void DeleteRecipe(recipesType recipesList[], int *recipesListCount)
-{
-    int i, num;
-    int exit = 0;
-    int status = 0;
-    string20 name;
-
-    if (*recipesListCount != 0)
-    {
-        do {
-            do {
-                printf("Enter the recipe name: ");
-                getStrInput(name, 20);
-                
-                if (strcmp(name, "") == 0)
-                {
-                    displayInfo("Name cannot be blank");
-                }
-
-            } while (strcmp(name, "") == 0);
-
-            for (i = 0; i < *recipesListCount; i++)
-            {
-                if (strcmp(name, recipesList[i].dishName) == 0)
-                {
-                    num = i;
-                    exit = 1;
-                } else
-                {
-                    exit = 1;
-                    status = 1;
-                }
-            }
+                i++;
+            } 
             
-        } while (exit != 1);
+        } while (unique != 1);
+        strcpy(recipesList[*recipesListCount].dishName, string);
         
-        if (status != 1)
-        {
-            // Loop until the instructions being removed is at the end of the array
-            for (i = num; i < *recipesListCount -1; i++)
+        // Loops until user inputs classification in the correct format
+        do {
+            unique = 1;
+            
+            printf("Classification: ");
+            getStrInput(string, 15);
+            
+            // Checks if its empty
+            if (strcmp(string, "") == 0 || (strcmp(string, "starter") != 0 && strcmp(string, "main") != 0 && strcmp(string, "dessert") != 0))
             {
-                swapRecipe(&(recipesList[i]), &(recipesList[i+1]));
+                displayInfo("Input either \"starter\", \"main\", or \"dessert\".");
+                unique = 0;
             }
+        } while (unique != 1);
+        strcpy(recipesList[*recipesListCount].classification, string);
+    
+        // Request the user to input the number of servings
+        printf("Number of Servings: ");
+        scanf("%d", &num);
+        scanf("%c", &buffer);   // buffer
+        recipesList[*recipesListCount].servingSize = num;
+    
+        recipesList[*recipesListCount].ingredientsCount = 0;
+        recipesList[*recipesListCount].instructionsCount = 0;
+    
+        // Ingredients
+        i = 0;
+        exit = 0;
+    
+        do {
+            AddIngredients(recipesList, *recipesListCount);
+            i++;
+    
+            // If full
+            if (i >= 20)
+            {
+                printf("Ingredients Full");
+                exit = 1;
+            } else
+            {
+                // Ask if it needs more
+                printf("Add more ingredients? [Y/N]: ");
+                do
+                {
+                    scanf("%c", &ch);
+                    scanf("%c", &buffer);   // buffer
+                    if (ch == 'N')
+                    {
+                        exit = 1;
+                    }
+                } while (ch != 'Y' && ch != 'N');
+            }
+    
+        } while (i < 20 && exit != 1);  // Loops until user indicates exit (must have at least 1) or ingredients is max
         
-            // Decrease number 
-            *recipesListCount = *recipesListCount - 1;
+        // Instruction
+        i = 0;
+        exit = 0;
+        do {
+            AddStep(recipesList, *recipesListCount, i+1);
+            i++;
+    
+            if (i >= 15)
+            {
+                printf("Instructions Full");
+                exit = 1;
+            } else
+            {
+                // Ask if it needs more
+                printf("Add more instructions? [Y/N]: ");
+                do
+                {
+                    scanf("%c", &ch);
+                    scanf("%c", &buffer);   // buffer
+                    if (ch == 'N')
+                    {
+                        exit = 1;
+                    }
+                } while (ch != 'Y' && ch != 'N');
+            }
+    
+        } while (i < 20 && exit != 1);  // Loops until user indicates exit (must have at least 1) or instructions is max
         
-            displayInfoVar(name, "has been removed.");
-        } else
+        // Confirms
+        printf("Add %s?\n", recipesList[*recipesListCount].dishName);
+        if (displayConfirmation() == 1)
         {
-            displayInfoVar(name, "does not exist.");
+            displayInfoVar(recipesList[*recipesListCount].dishName, "has been added.");
+            *recipesListCount = *recipesListCount + 1;
         }
-
     } else
     {
-        displayInfo("No existing recipe to be deleted");
+        displayInfo("Recipes List is Already Full.");
     }
-
+    
 }
 
 /*
@@ -750,6 +710,76 @@ void ListRecipeTitles(recipesType recipesList[], int *recipesListCount)
     {
         displayInfo("No Existing Recipe to display.");
     }
+}
+
+/*
+This function deletes the entire recipe information inputted by the user
+@param recipesList[] Array of recipes that contains information
+@param *recipesListCount The number of recipes inside recipesList[]
+*/
+void DeleteRecipe(recipesType recipesList[], int *recipesListCount)
+{
+    int i, num = -1;
+    int exit = 0;
+    int status = 0;
+    string20 name;
+
+    if (*recipesListCount != 0)
+    {
+        ListRecipeTitles(recipesList, recipesListCount);
+
+        do {
+            do {
+                printf("Enter the recipe name: ");
+                getStrInput(name, 20);
+                
+                if (strcmp(name, "") == 0)
+                {
+                    displayInfo("Name cannot be blank");
+                }
+
+            } while (strcmp(name, "") == 0);
+
+            i=0;
+            while(i < *recipesListCount && num == -1)
+            {
+                if (strcmp(name, recipesList[i].dishName) == 0)
+                {
+                    num = i;
+                    exit = 1;
+                    status = 0;
+                } else
+                {
+                    exit = 1;
+                    status = 1;
+                }
+                i++;
+            } 
+            
+        } while (exit != 1);
+        
+        if (status != 1)
+        {
+            // Loop until the instructions being removed is at the end of the array
+            for (i = num; i < *recipesListCount -1; i++)
+            {
+                swapRecipe(&(recipesList[i]), &(recipesList[i+1]));
+            }
+        
+            // Decrease number 
+            *recipesListCount = *recipesListCount - 1;
+        
+            displayInfoVar(name, "has been removed.");
+        } else
+        {
+            displayInfoVar(name, "does not exist.");
+        }
+
+    } else
+    {
+        displayInfo("No existing recipe to be deleted");
+    }
+
 }
 
 /*
@@ -848,7 +878,7 @@ void SearchRecipeByTitle(recipesType recipesList[], foodItemsType foodList[], in
             displayRecipe(recipesList, foodList, *foodListCount, i);
         } else
         {
-            displayInfoVar(name, "is not found.");
+            displayInfoVar(name, "does not exist.");
         }
         
     } else
@@ -1123,7 +1153,7 @@ void GenerateShoppingList(recipesType recipesList[], int *recipesListCount)
 
             if (strcmp(name, "") == 0)
             {
-                displayInfo("Enter name.");
+                displayInfo("Name cannot be empty.");
             }
         } while (strcmp(name, "") == 0);
 
@@ -1265,133 +1295,147 @@ based on users inputted target calorie intake
 void RecommendMenu(recipesType recipesList[], foodItemsType foodList[], int *recipesListCount, int *foodListCount)
 {
     int i;
-    char ch, buffer;
+    char ch;
     int totalCalorie = 0;
     int calorie = 0;
+
     int indexVal[*recipesListCount];
     int index;
     int tries = 0;
     int found = 0;
-    int pickedIndex[3] = {-1, -1, -1}; // main, starter, dessert index (-1 means none)
-    int picking = 0; // [0]-main, [1]-starter, [2]-dessert
 
-    displayBreaker();
-    printf("Target Calorie Intake: ");
-    scanf("%d", &totalCalorie);
-    scanf("%c", &buffer);
+    int pickedIndex[3] = {-1, -1, -1}; // 0=main,1=starter,2=dessert
+    int picking = 0;
+    int order[3] = {1, 0, 2}; // starter, main, dessert
 
-    // All index is false
-    for (i = 0; i < *recipesListCount; i++)
+
+    if (*recipesListCount != 0)
     {
-        indexVal[i] = 0;
-    }
-
-    // For main
-    do {
-        // Records the random value and check whether the value is already generated before
+        displayBreaker();
+        printf("Target Calorie Intake: ");
+        scanf("%d", &totalCalorie);
+        scanf("%c", &ch);
+    
+        // initialize
+        for (i = 0; i < *recipesListCount; i++)
+        {
+            indexVal[i] = 0;
+        }
+    
         do {
-            index = randomValue(0, *recipesListCount-1);
-        } while (indexVal[index] != 0);
-        tries++;
-
-        // Gets the calorie in each category [0]-main, [1]-starter, [2]-dessert
-        switch (picking)
+            // Check if its already tried
+            do {
+                index = randomValue(0, *recipesListCount - 1);
+            } while (indexVal[index] != 0);
+    
+            indexVal[index] = 1;
+            tries++;
+    
+            // Check classification
+            switch (picking)
+            {
+                case 0:
+                    if (strcmp(recipesList[index].classification, "main") == 0)
+                    {
+                        calorie = calculateCalories(recipesList, foodList, *foodListCount, index);
+    
+                        // CHeck if its below or equal to the target
+                        if (totalCalorie >= calorie)
+                        {
+                            totalCalorie -= calorie;
+                            pickedIndex[picking] = index;
+                            found = 1;
+                        }
+                    }
+                    break;
+                case 1:
+                    if (strcmp(recipesList[index].classification, "starter") == 0)
+                    {
+                        calorie = calculateCalories(recipesList, foodList, *foodListCount, index);
+    
+                        // CHeck if its below or equal to the target
+                        if (totalCalorie >= calorie)
+                        {
+                            totalCalorie -= calorie;
+                            pickedIndex[picking] = index;
+                            found = 1;
+                        }
+                    }
+                    break;
+                case 2:
+                    if (strcmp(recipesList[index].classification, "dessert") == 0)
+                    {
+                        calorie = calculateCalories(recipesList, foodList, *foodListCount, index);
+    
+                        // CHeck if its below or equal to the target
+                        if (totalCalorie >= calorie)
+                        {
+                            totalCalorie -= calorie;
+                            pickedIndex[picking] = index;
+                            found = 1;
+                        }
+                    }
+                    break;
+                default:
+                    displayInfo("ERROR");
+                    break;
+            }
+    
+            // Skips if still not below or equal for a specific classification
+            if (tries == *recipesListCount || found == 1)
+            {
+                // Reset
+                for (i = 0; i < *recipesListCount; i++)
+                {
+                    indexVal[i] = 0;
+                }
+    
+                tries = 0;
+                found = 0;
+                picking++;
+            }
+    
+        } while (picking < 3);
+    
+        for (i = 0; i < 3; i++)
         {
-        /* Main */
-        case 0:
-            if (strcmp(recipesList[index].classification, "main") == 0)
+            if (pickedIndex[order[i]] != -1)
             {
-                // Get the calorie Info
-                calorie = calculateCalories(recipesList, foodList, *foodListCount, index);
-                // Check if its lower or equal to the target calorie intake
-                if (totalCalorie >= calorie)
+                switch (order[i])
                 {
-                    totalCalorie -= calorie;
-                    pickedIndex[picking] = index;
-                    found = 1;
+                    case 0:
+                        printf("[Recommended Main]\n");
+                        break;
+                    case 1:
+                        printf("[Recommended Starter]\n");
+                        break;
+                    case 2:
+                        printf("[Recommended Dessert]\n");
+                        break;
+                    default:
+                        displayInfo("ERROR");
+                        break;
+                }
+    
+                displayRecipe(recipesList, foodList, *foodListCount, pickedIndex[order[i]]);
+    
+                if (i < 2)
+                {
+                    printf("\nType 'N' to next: ");
+                    do {
+                        scanf("%c", &ch);
+                    } while (ch != 'N');
                 }
             }
-            break;
-            /* Starter */
-            case 1:
-            if (strcmp(recipesList[index].classification, "starter") == 0)
-            {
-                // Get the calorie Info
-                calorie = calculateCalories(recipesList, foodList, *foodListCount, index);
-                // Check if its lower or equal to the target calorie intake
-                if (totalCalorie >= calorie)
-                {
-                    totalCalorie -= calorie;
-                    pickedIndex[picking] = index;
-                    found = 1;
-                }
-            }
-            break;
-            /* Dessert */
-            case 2:
-            if (strcmp(recipesList[index].classification, "dessert") == 0)
-            {
-                // Get the calorie Info
-                calorie = calculateCalories(recipesList, foodList, *foodListCount, index);
-                // Check if its lower or equal to the target calorie intake
-                if (totalCalorie >= calorie)
-                {
-                    totalCalorie -= calorie;
-                    pickedIndex[picking] = index;
-                    found = 1;
-                }
-            }
-            break;
-        
-        default:
-            displayInfo("ERROR");
-            break;
         }
-        
-        if (tries == *recipesListCount || found == 1) // If its scanned all recipes or it is found reset next
+    
+        // if nothing found
+        if (pickedIndex[0] == -1 && pickedIndex[1] == -1 && pickedIndex[2] == -1)
         {
-            // Reset
-            for (i = 0; i < tries; i++)
-            {
-                indexVal[i] = 0;
-            }
-            found = 0;
-            tries = 0;
-            picking++; // next
+            displayInfo("No available recipes are within your target calorie");
         }
-
-    } while (picking < 3);
-
-    for (i = 0; i < 3; i++)
+    } else
     {
-        if (pickedIndex[i] != -1)
-        {
-            switch (i)
-            {
-            case 0:
-                printf("[Recommended Main]\n");
-                break;
-            case 1:
-                printf("[Recommended Starter]\n");
-                break;
-            case 2:
-                printf("[Recommended Dessert]\n");
-                break;
-            default:
-                break;
-            }
-
-            displayRecipe(recipesList, foodList, *foodListCount, pickedIndex[i]);
-            
-            if (i < 2)
-            {
-                printf("\nType \'N\' to next: "); 
-                do
-                {
-                    scanf("%c", &ch);
-                } while (ch != 'N');
-            }
-        }
+        displayInfo("No Existing Recipes To Recommend.");
     }
-
 }

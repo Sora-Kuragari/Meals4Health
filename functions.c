@@ -293,7 +293,7 @@ This function adds ingredients to a recipe that the user specify
 void AddIngredients(recipesType recipesList[], int index)
 {
     string20 string;
-    int num;
+    float num;
     char ch;
 
     displaySeparator();
@@ -313,7 +313,7 @@ void AddIngredients(recipesType recipesList[], int index)
     
     // Quantity
     printf("Quantity: ");
-    scanf("%d", &num);
+    scanf("%f", &num);
     scanf("%c", &ch);   // buffer
     recipesList[index].ingredients[recipesList[index].ingredientsCount].Quantity = num;
     
